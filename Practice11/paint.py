@@ -7,7 +7,7 @@ from tools import draw_shape, flood_fill
 
 
 pygame.init()
-pygame.display.set_caption("TSIS 2 Paint")
+pygame.display.set_caption("Practice 11 Paint")
 screen = pygame.display.set_mode((1000, 700))
 canvas = pygame.Surface((1000, 580))
 canvas.fill("white")
