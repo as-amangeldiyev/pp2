@@ -34,6 +34,7 @@ color = colors[0]
 brush_sizes = [2, 5, 10]
 brush_index = 1
 brush_size = brush_sizes[brush_index]
+filled_shapes = False
 start = None
 last = None
 drawing = False
@@ -66,6 +67,8 @@ while running:
                     text_input = ""
                     pygame.key.stop_text_input()
                 save_canvas()
+            elif event.key == pygame.K_f:
+                filled_shapes = not filled_shapes
             elif text_position is not None:
                 if event.key == pygame.K_RETURN:
                     rendered = font.render(text_input, True, color, "white")
@@ -122,7 +125,8 @@ while running:
             position = (max(0, min(canvas.get_width() - 1, position[0])),
                         max(0, min(canvas.get_height() - 1, position[1])))
             if tool not in ("pencil", "eraser"):
-                draw_shape(canvas, tool, start, position, color, brush_size)
+                draw_shape(canvas, tool, start, position, color, brush_size,
+                           filled=filled_shapes)
             drawing = False
 
     screen.fill((225, 228, 235))
@@ -134,7 +138,11 @@ while running:
         fill_color = (195, 210, 240) if name == tool else (230, 232, 237)
         pygame.draw.rect(screen, fill_color, rect, border_radius=4)
         screen.blit(font.render(name, True, (30, 32, 38)), (rect.x + 7, rect.y + 5))
-    screen.blit(font.render(f"Brush: {brush_size}px   Keys 1 / 2 / 3", True, (35, 37, 43)), (310, 14))
+    if filled_shapes:
+        fill_label = "filled"
+    else:
+        fill_label = "outline"
+    screen.blit(font.render(f"Brush: {brush_size}px   Keys 1 / 2 / 3   F: {fill_label}", True, (35, 37, 43)), (310, 14))
     screen.blit(canvas, (0, toolbar_height))
 
     if drawing and tool not in ("pencil", "eraser"):
@@ -142,7 +150,8 @@ while running:
         position = canvas_position(pygame.mouse.get_pos())
         position = (max(0, min(canvas.get_width() - 1, position[0])),
                     max(0, min(canvas.get_height() - 1, position[1])))
-        draw_shape(preview, tool, start, position, color, brush_size)
+        draw_shape(preview, tool, start, position, color, brush_size,
+                   filled=filled_shapes)
         screen.blit(preview, (0, toolbar_height))
     if text_position is not None:
         text_surface = font.render(text_input, True, color, "white")

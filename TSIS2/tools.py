@@ -4,7 +4,7 @@ import math
 import pygame
 
 
-def draw_shape(surface, tool, start, end, color, size):
+def draw_shape(surface, tool, start, end, color, size, filled=False):
     x1, y1 = start
     x2, y2 = end
 
@@ -13,31 +13,31 @@ def draw_shape(surface, tool, start, end, color, size):
     elif tool == "rectangle":
         rect = pygame.Rect(x1, y1, x2 - x1, y2 - y1)
         rect.normalize()
-        pygame.draw.rect(surface, color, rect, size)
+        pygame.draw.rect(surface, color, rect, 0 if filled else size)
     elif tool == "circle":
         radius = int(math.hypot(x2 - x1, y2 - y1))
-        pygame.draw.circle(surface, color, start, radius, size)
+        pygame.draw.circle(surface, color, start, radius, 0 if filled else size)
     elif tool == "square":
         side = max(abs(x2 - x1), abs(y2 - y1))
         x2 = x1 + side * (1 if x2 >= x1 else -1)
         y2 = y1 + side * (1 if y2 >= y1 else -1)
         rect = pygame.Rect(x1, y1, x2 - x1, y2 - y1)
         rect.normalize()
-        pygame.draw.rect(surface, color, rect, size)
+        pygame.draw.rect(surface, color, rect, 0 if filled else size)
     elif tool == "right triangle":
-        pygame.draw.polygon(surface, color, [(x1, y1), (x2, y2), (x1, y2)], size)
+        pygame.draw.polygon(surface, color, [(x1, y1), (x2, y2), (x1, y2)], 0 if filled else size)
     elif tool == "triangle":
         middle = ((x1 + x2) // 2, (y1 + y2) // 2)
         dx, dy = x2 - x1, y2 - y1
         height = math.sqrt(3) / 2
         tip = (round(middle[0] - dy * height), round(middle[1] + dx * height))
-        pygame.draw.polygon(surface, color, [start, end, tip], size)
+        pygame.draw.polygon(surface, color, [start, end, tip], 0 if filled else size)
     elif tool == "rhombus":
         middle = ((x1 + x2) // 2, (y1 + y2) // 2)
         dx, dy = x2 - x1, y2 - y1
         points = [start, (middle[0] + dy // 2, middle[1] - dx // 2), end,
                   (middle[0] - dy // 2, middle[1] + dx // 2)]
-        pygame.draw.polygon(surface, color, points, size)
+        pygame.draw.polygon(surface, color, points, 0 if filled else size)
 
 
 def flood_fill(surface, position, color):

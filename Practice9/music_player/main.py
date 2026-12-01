@@ -1,5 +1,5 @@
 from pathlib import Path
-
+import random
 import pygame
 
 
@@ -21,7 +21,8 @@ index = 0
 paused = False
 playing = False
 running = True
-
+shuffled = False
+repeat_mode = "off"
 
 def play_track():
     global paused, playing
@@ -37,8 +38,19 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         elif event.type == next_track and tracks and playing:
-            index = (index + 1) % len(tracks)
-            play_track()
+            if repeat_mode == "one":
+                play_track()
+            elif shuffled and len(tracks) > 1:
+                index = random.choice([i for i in range(len(tracks))])
+                play_track()
+            elif index + 1 < len(tracks):
+                index += 1
+                play_track()
+            elif repeat_mode == "all":
+                index = 0
+                play_track()
+            else:
+                playing = False
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_q:
                 running = False
@@ -56,6 +68,11 @@ while running:
                 paused = False
                 playing = False
                 pygame.event.clear(next_track)
+            elif event.key == pygame.K_h:
+                shuffled = not shuffled
+            elif event.key == pygame.K_r:
+                repeat_mode = {"off": "one", "one": "all", "all": "off"}[repeat_mode]
+
             elif event.key in (pygame.K_n, pygame.K_b) and tracks:
                 change = 1 if event.key == pygame.K_n else -1
                 index = (index + change) % len(tracks)
@@ -74,6 +91,7 @@ while running:
     screen.blit(font.render(title, True, "white"), (35, 125))
     screen.blit(font.render("Position: " + position, True, "white"), (35, 180))
     screen.blit(font.render("P Play/Pause   S Stop   N Next   B Previous   Q Quit", True, "white"), (35, 300))
+    screen.blit(font.render(f"Shuffle: {shuffled}   Repeat: {repeat_mode}", True, "white"), (35, 235))
     pygame.display.flip()
     clock.tick(30)
 

@@ -30,8 +30,8 @@ BEGIN
 END;
 $$;
 
--- Pass parallel arrays. Invalid rows are collected in p_invalid_data as JSONB;
--- valid rows are inserted or updated. Phone format: optional + and 7-15 digits.
+-- Insert or update contacts from parallel name and phone arrays.
+-- Invalid rows are returned in p_invalid_data as JSONB.
 CREATE OR REPLACE PROCEDURE upsert_contacts_batch(
     IN p_names TEXT[],
     IN p_phones TEXT[],
@@ -53,7 +53,7 @@ BEGIN
         clean_name := BTRIM(p_names[i]);
         clean_phone := BTRIM(p_phones[i]);
 
-        IF NULLIF(clean_name, '') IS NULL OR clean_phone !~ '^\+?[0-9]{7,15}$' THEN
+        IF NULLIF(clean_name, '') IS NULL OR clean_phone !~ '^\\+?[0-9]{7,15}$' THEN
             p_invalid_data := p_invalid_data || JSONB_BUILD_ARRAY(JSONB_BUILD_OBJECT(
                 'row', i, 'name', p_names[i], 'phone', p_phones[i],
                 'reason', CASE

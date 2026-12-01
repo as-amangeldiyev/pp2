@@ -49,9 +49,52 @@ def import_csv(path: Path) -> list[dict]:
     return invalid_json if isinstance(invalid_json, list) else json.loads(invalid_json)
 
 
+def interactive_menu() -> None:
+    while True:
+        print("\nPhonebook")
+        print("1. Install database routines")
+        print("2. Add or update a contact")
+        print("3. Search contacts")
+        print("4. Show a page of contacts")
+        print("5. Import contacts from CSV")
+        print("6. Delete contacts")
+        print("0. Exit")
+        choice = input("Choose an option: ").strip()
+
+        if choice == "0":
+            return
+        if choice == "1":
+            install_routines()
+            print("Database routines installed.")
+        elif choice == "2":
+            name = input("First name: ")
+            phone = input("Phone: ")
+            surname = input("Surname (optional): ").strip() or None
+            upsert(name, phone, surname)
+            print("Contact added or updated.")
+        elif choice == "3":
+            print(*search(input("Search pattern: ")), sep="\n")
+        elif choice == "4":
+            limit = int(input("Page size (default 20): ") or "20")
+            offset = int(input("Starting row (default 0): ") or "0")
+            print(*page(limit, offset), sep="\n")
+        elif choice == "5":
+            path = Path(input("CSV file path: ").strip())
+            invalid = import_csv(path)
+            print(json.dumps(invalid, ensure_ascii=False, indent=2))
+        elif choice == "6":
+            username = input("First name to delete (optional): ").strip() or None
+            phone = input("Phone to delete (optional): ").strip() or None
+            with get_connection() as conn, conn.cursor() as cursor:
+                cursor.execute("CALL delete_contacts(%s, %s)", (username, phone))
+            print("Delete request completed.")
+        else:
+            print("Choose one of the listed numbers.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(dest="command")
     commands.add_parser("install", help="install the functions and procedures")
     add = commands.add_parser("add", help="insert or update one contact")
     add.add_argument("name")
@@ -70,7 +113,9 @@ def main() -> None:
     args = parser.parse_args()
 
     initialize_database()
-    if args.command == "install":
+    if args.command is None:
+        interactive_menu()
+    elif args.command == "install":
         install_routines()
     elif args.command == "add":
         upsert(args.name, args.phone, args.surname)
